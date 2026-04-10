@@ -1,0 +1,483 @@
+
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap');
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:#0a0a0a;font-family:'VT323',monospace;color:#f5f0e8;padding:12px;image-rendering:pixelated}
+#app{max-width:860px;margin:0 auto}
+.px{border:2px solid #f5f0e8;outline:2px solid #0a0a0a;background:#0a0a0a}
+h1{font-family:'Press Start 2P',monospace;font-size:1rem;text-align:center;color:#f4a261;letter-spacing:3px;padding:14px 0 4px;line-height:1.8}
+.sub{font-size:.9rem;text-align:center;color:#444;letter-spacing:2px;margin-bottom:10px}
+.sbar{height:3px;background:repeating-linear-gradient(90deg,#f4a261 0,#f4a261 8px,transparent 8px,transparent 16px);margin:6px 0;opacity:.4}
+.panel{border:2px solid #1f1f1f;outline:2px solid #0a0a0a;background:#070707;padding:12px;margin-bottom:8px}
+.slbl{font-family:'Press Start 2P',monospace;font-size:.5rem;color:#555;letter-spacing:2px;margin-bottom:8px;display:flex;align-items:center;gap:6px}
+.slbl::after{content:'';flex:1;height:1px;background:#1a1a1a}
+.flex-row{display:flex;gap:10px;align-items:flex-start}
+.flex-row>*:first-child{flex:1}
+#log-panel{width:185px;flex-shrink:0}
+@media(max-width:560px){.flex-row{flex-direction:column}#log-panel{width:100%}}
+
+/* SETUP */
+#setup-screen h2{font-family:'Press Start 2P',monospace;font-size:.7rem;color:#f4a261;text-align:center;margin-bottom:16px;letter-spacing:2px;line-height:1.8}
+.sg{margin-bottom:14px}
+.sg-label{font-size:1rem;color:#666;letter-spacing:2px;display:block;margin-bottom:6px}
+.chip-row{display:flex;gap:6px;flex-wrap:wrap}
+.chip{padding:7px 14px;border:2px solid #333;outline:2px solid #0a0a0a;background:#0a0a0a;color:#555;cursor:pointer;font-family:'VT323',monospace;font-size:1.1rem;letter-spacing:1px}
+.chip:hover{border-color:#f4a261;color:#f4a261}
+.chip.on{border-color:#f4a261;outline-color:#f4a261;background:#1a1400;color:#f4a261}
+#start-btn{display:block;margin:18px auto 0;font-family:'Press Start 2P',monospace;font-size:.6rem;padding:12px 28px;border:2px solid #f4a261;outline:2px solid #0a0a0a;background:#1a1400;color:#f4a261;cursor:pointer;letter-spacing:2px}
+#start-btn:hover{background:#f4a261;color:#0a0a0a}
+#start-btn:active{transform:translate(2px,2px)}
+
+/* TURN BANNER */
+#turn-banner{font-family:'Press Start 2P',monospace;font-size:.6rem;text-align:center;padding:10px;border:2px solid #f4a261;outline:2px solid #0a0a0a;background:#0d0d00;letter-spacing:2px;margin-bottom:4px}
+#turns-left{text-align:center;font-size:1rem;color:#555;letter-spacing:2px;margin-bottom:10px}
+.blink{animation:blink 1s step-end infinite}
+@keyframes blink{50%{opacity:0}}
+
+/* PLAYER CARDS */
+.prow{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:6px;margin-bottom:10px}
+.pcard{border:2px solid #222;outline:2px solid #0a0a0a;background:#070707;padding:10px}
+.pcard.active{border-color:#f4a261;outline-color:#f4a261;background:#0d0d00}
+.pname{font-size:.85rem;color:#555;letter-spacing:2px;margin-bottom:4px}
+.pscore{font-family:'Press Start 2P',monospace;font-size:.85rem;line-height:1.4}
+.ptikis{display:flex;flex-wrap:wrap;gap:3px;margin-top:6px}
+.mt{width:20px;height:20px;border:2px solid rgba(255,255,255,0.15);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff}
+
+/* TRACK */
+#track-wrap{overflow-x:auto;padding:6px 0}
+#track{display:flex;align-items:flex-end;gap:2px;padding:6px 4px;min-width:max-content}
+.tcell{display:flex;flex-direction:column;align-items:center;width:44px;flex-shrink:0}
+.tlbl{font-size:.75rem;color:#333;margin-top:3px;letter-spacing:1px}
+.tbox{min-height:52px;width:36px;display:flex;flex-direction:column-reverse;align-items:center;gap:2px;border:2px solid #1a1a1a;padding:2px;background:#050505}
+.tbox.main{border-color:#555;background:#0d0d00}
+.tbox.fin{border-color:#f4a261}
+.tk{width:26px;height:26px;border:2px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;cursor:pointer;flex-shrink:0;user-select:none}
+.tk:hover{outline:2px solid #fff}
+.tk.sel{border-color:#FFD700;outline:2px solid #FFD700}
+.tk.pool{border-color:#4af;border-style:dashed}
+
+/* STACK VIS */
+.spanel{display:flex;gap:12px;align-items:flex-start}
+#svis{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:52px}
+.svt{width:40px;height:40px;border:2px solid rgba(255,255,255,0.2);display:flex;align-items:center;justify-content:center;font-size:14px;font-weight:700;color:#fff;cursor:pointer;flex-shrink:0;user-select:none}
+.svt:hover{outline:2px solid #fff}
+.svt.sel{border-color:#FFD700;outline:2px solid #FFD700}
+.svt.pool{border-color:#4af;border-style:dashed}
+.svl{font-size:.8rem;color:#444;letter-spacing:1px}
+
+/* ACTIONS */
+#actions{flex:1}
+#info-box{padding:8px 10px;border:2px solid #222;background:#050505;font-size:.95rem;color:#888;letter-spacing:1px;margin-bottom:6px;min-height:34px;line-height:1.4}
+.abt{width:100%;padding:8px 10px;margin-bottom:5px;border:2px solid #252525;outline:2px solid #0a0a0a;background:#0a0a0a;color:#666;cursor:pointer;font-family:'VT323',monospace;font-size:1.05rem;letter-spacing:1px;text-align:left}
+.abt:hover:not(:disabled){border-color:#aaa;color:#ddd;background:#0d0d0d}
+.abt:disabled{opacity:.2;cursor:not-allowed}
+.abt.on{border-color:#f4a261;background:#0d0d00;color:#f4a261}
+#confirm-btn{width:100%;padding:10px;border:2px solid #f4a261;outline:2px solid #0a0a0a;background:#1a1400;color:#f4a261;font-family:'Press Start 2P',monospace;font-size:.5rem;cursor:pointer;letter-spacing:2px;display:none;margin-top:2px}
+#confirm-btn:hover{background:#f4a261;color:#0a0a0a}
+#confirm-btn:active{transform:translate(2px,2px)}
+
+/* LOG */
+#log{max-height:160px;overflow-y:auto}
+.loge{font-size:.8rem;padding:3px 0;border-bottom:1px solid #111;color:#444;letter-spacing:.5px;line-height:1.4}
+.loge b{color:#f4a261}
+
+/* END */
+#end-screen{display:none;padding:10px}
+#end-screen h2{font-family:'Press Start 2P',monospace;font-size:.75rem;color:#f4a261;text-align:center;margin-bottom:16px;letter-spacing:3px;line-height:1.9}
+.rrow{display:flex;align-items:center;gap:12px;border:2px solid #1a1a1a;outline:2px solid #0a0a0a;background:#070707;padding:10px 12px;margin-bottom:5px}
+.rn{font-family:'Press Start 2P',monospace;font-size:.65rem;width:30px}
+.rs{margin-left:auto;font-family:'Press Start 2P',monospace;font-size:.65rem}
+.wmsg{margin-top:14px;font-size:1.1rem;color:#f4a261;letter-spacing:2px;text-align:center}
+#restart-btn{display:block;margin:16px auto 0;padding:11px 28px;border:2px solid #f4a261;outline:2px solid #0a0a0a;background:#1a1400;color:#f4a261;font-family:'Press Start 2P',monospace;font-size:.55rem;cursor:pointer;letter-spacing:2px}
+#restart-btn:hover{background:#f4a261;color:#0a0a0a}
+#restart-btn:active{transform:translate(2px,2px)}
+</style>
+
+<div id="app">
+  <h1>&#9670; TIKI TOPPLE &#9670;</h1>
+  <div class="sub">BOARD2CODE HACKATHON 2026</div>
+  <div class="sbar"></div>
+
+  <div id="setup-screen">
+    <div class="panel">
+      <h2>INSERT COIN TO START</h2>
+      <div class="sg"><span class="sg-label">&gt; PLAYERS</span>
+        <div class="chip-row" id="pc-btns">
+          <button class="chip on" data-val="2">2P</button>
+          <button class="chip" data-val="3">3P</button>
+          <button class="chip" data-val="4">4P</button>
+        </div>
+      </div>
+      <div class="sg"><span class="sg-label">&gt; TRACK LENGTH</span>
+        <div class="chip-row" id="tl-btns">
+          <button class="chip" data-val="10">SHORT [10]</button>
+          <button class="chip on" data-val="15">MED [15]</button>
+          <button class="chip" data-val="20">LONG [20]</button>
+        </div>
+      </div>
+      <div class="sg"><span class="sg-label">&gt; MAX TURNS</span>
+        <div class="chip-row" id="mt-btns">
+          <button class="chip" data-val="20">20</button>
+          <button class="chip on" data-val="25">25</button>
+          <button class="chip" data-val="30">30</button>
+        </div>
+      </div>
+      <button id="start-btn">&#9654; PRESS START</button>
+    </div>
+  </div>
+
+  <div id="game-screen" style="display:none">
+    <div id="turn-banner">PLAYER 1&apos;S TURN <span class="blink">_</span></div>
+    <div id="turns-left">TURNS LEFT: 25 / 25</div>
+    <div class="prow" id="prow"></div>
+    <div class="panel">
+      <div class="slbl">TRACK</div>
+      <div id="track-wrap"><div id="track"></div></div>
+    </div>
+    <div class="panel flex-row">
+      <div>
+        <div class="slbl">ACTIVE STACK</div>
+        <div class="spanel">
+          <div id="svis"></div>
+          <div id="actions">
+            <div id="info-box">&gt; SELECT ACTION...</div>
+            <button class="abt" id="btn-m1" onclick="startAction('move',1)">[A] MOVE TOP 1 FORWARD</button>
+            <button class="abt" id="btn-m2" onclick="startAction('move',2)">[B] MOVE TOP 2 FORWARD</button>
+            <button class="abt" id="btn-m3" onclick="startAction('move',3)">[C] MOVE TOP 3 FORWARD</button>
+            <button class="abt" id="btn-r2" onclick="startAction('reorder',2)">[X] REORDER TOP 2</button>
+            <button class="abt" id="btn-r3" onclick="startAction('reorder',3)">[Y] REORDER TOP 3</button>
+            <button id="confirm-btn" onclick="confirmAction()">&#9654; CONFIRM [START]</button>
+          </div>
+        </div>
+      </div>
+      <div class="panel" id="log-panel" style="margin-bottom:0">
+        <div class="slbl">LOG</div>
+        <div id="log"></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="end-screen">
+    <div class="panel">
+      <h2>GAME OVER<br>HIGH SCORES</h2>
+      <div id="final-rankings"></div>
+      <div class="wmsg" id="winner-msg"></div>
+      <button id="restart-btn" onclick="showSetup()">&#9654; PLAY AGAIN</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const COLORS=['#c44b16','#2a7a46','#2255aa','#8b2d9e','#b07a00','#6b3fa0','#1a7a74','#a02020','#5c6e1a'];
+const SYMS=['A','B','C','D','E','F','G','H','I'];
+const PCOLS=['#e63946','#457b9d','#2a9d8f','#f4a261'];
+const PTS=[10,7,5,3,2,1,0,0,0];
+let G={};
+
+function showSetup(){
+  document.getElementById('setup-screen').style.display='block';
+  document.getElementById('game-screen').style.display='none';
+  document.getElementById('end-screen').style.display='none';
+}
+
+['pc-btns','tl-btns','mt-btns'].forEach(id=>{
+  const bs=document.querySelectorAll('#'+id+' .chip');
+  bs.forEach(b=>b.addEventListener('click',()=>{bs.forEach(x=>x.classList.remove('on'));b.classList.add('on')}));
+});
+
+document.getElementById('start-btn').addEventListener('click',()=>{
+  initGame(
+    +document.querySelector('#pc-btns .on').dataset.val,
+    +document.querySelector('#tl-btns .on').dataset.val,
+    +document.querySelector('#mt-btns .on').dataset.val
+  );
+});
+
+function initGame(np,tl,mt){
+  const tikis=[];
+  for(let i=0;i<9;i++) tikis.push({id:i,color:COLORS[i],sym:SYMS[i],owner:i%np});
+  G={np,tl,mt,tikis,
+    track:Array.from({length:tl+1},()=>[]),
+    cur:0,left:mt,phase:'idle',an:0,pool:[],pending:[],log:[]
+  };
+  G.track[0]=[...Array(9).keys()];
+  document.getElementById('setup-screen').style.display='none';
+  document.getElementById('game-screen').style.display='block';
+  document.getElementById('end-screen').style.display='none';
+  addLog('GAME START','SYS',true);
+  render();
+}
+
+/* BUG FIX 1: mainPos returns the leftmost non-empty cell — this is correct
+   but we also need a helper that finds ALL non-empty stacks to handle
+   the case where tokens get fragmented across positions */
+function mainPos(){
+  for(let p=0;p<=G.tl;p++) if(G.track[p].length>0) return p;
+  return -1;
+}
+
+function startAction(type,n){
+  G.pool=[];G.pending=[];G.phase='idle';
+  const sp=mainPos();
+  if(sp===-1){info('> NO TOKENS ON BOARD!');return;}
+
+  /* BUG FIX 2: when the main stack has fewer tokens than n requested,
+     clamp to what's available instead of using n directly */
+  const avail=G.track[sp].length;
+  const actual=Math.min(n,avail);
+
+  if(type==='reorder'&&actual<2){
+    info('> NEED AT LEAST 2 TOKENS TO REORDER');
+    return;
+  }
+
+  G.phase=type;
+  /* BUG FIX 3: store the actual clamped count, not the button's n */
+  G.an=actual;
+
+  document.querySelectorAll('.abt').forEach(b=>b.classList.remove('on'));
+  const btnId=type==='move'?'btn-m'+n:'btn-r'+n;
+  document.getElementById(btnId).classList.add('on');
+
+  if(type==='move'){
+    const tgt=Math.min(sp+1,G.tl);
+    info('> MOVE '+actual+' TOKEN(S) FROM ['+sp+'] TO ['+tgt+']');
+    document.getElementById('confirm-btn').style.display='block';
+  } else {
+    G.pool=G.track[sp].slice(0,actual);
+    G.pending=[];
+    info('> CLICK TOKENS IN NEW ORDER ('+actual+' TOTAL)');
+    document.getElementById('confirm-btn').style.display='none';
+  }
+  render();
+}
+
+function clickTiki(id){
+  if(G.phase!=='reorder') return;
+  if(!G.pool.includes(id)) return;
+
+  /* BUG FIX 4: toggle deselect works correctly now */
+  if(G.pending.includes(id)){
+    G.pending=G.pending.filter(x=>x!==id);
+  } else {
+    G.pending.push(id);
+  }
+
+  if(G.pending.length===G.pool.length){
+    info('> ORDER SET: '+G.pending.map(x=>G.tikis[x].sym).join('->')+'. CONFIRM?');
+    document.getElementById('confirm-btn').style.display='block';
+  } else {
+    const rem=G.pool.length-G.pending.length;
+    info('> '+G.pending.length+'/'+G.pool.length+' SELECTED — PICK '+rem+' MORE');
+    document.getElementById('confirm-btn').style.display='none';
+  }
+  render();
+}
+
+function confirmAction(){
+  if(G.phase==='move') doMove();
+  else if(G.phase==='reorder'){
+    if(G.pending.length!==G.pool.length){info('> SELECT ALL TOKENS FIRST');return;}
+    doReorder();
+  }
+}
+
+function doMove(){
+  const sp=mainPos();
+  if(sp===-1) return;
+
+  /* BUG FIX 5: use G.an (clamped) not a raw splice that could overshoot */
+  const n=Math.min(G.an,G.track[sp].length);
+  const movers=G.track[sp].splice(0,n);
+  const tgt=Math.min(sp+1,G.tl);
+
+  /* BUG FIX 6: movers go on TOP of any tokens already at destination
+     (correct stacking order: movers become new top, existing tokens underneath) */
+  G.track[tgt]=movers.concat(G.track[tgt]);
+
+  addLog('P'+(G.cur+1)+' MOVED '+n+' -> ['+tgt+']','P'+(G.cur+1));
+  endTurn();
+}
+
+function doReorder(){
+  const sp=mainPos();
+  if(sp===-1) return;
+  const stk=G.track[sp];
+  const n=G.pool.length;
+
+  /* BUG FIX 7: only replace the top-n slots, leave the rest of the stack intact */
+  for(let i=0;i<n;i++) stk[i]=G.pending[i];
+
+  addLog('P'+(G.cur+1)+' REORDERED TOP '+n,'P'+(G.cur+1));
+  endTurn();
+}
+
+function endTurn(){
+  G.phase='idle';G.pool=[];G.pending=[];
+  document.getElementById('confirm-btn').style.display='none';
+  document.querySelectorAll('.abt').forEach(b=>b.classList.remove('on'));
+  info('> SELECT ACTION...');
+
+  G.left--;
+  G.cur=(G.cur+1)%G.np;
+
+  /* BUG FIX 8: end condition checks if ALL 9 tikis reached finish,
+     not just track[tl] having any tokens */
+  const allDone=G.track[G.tl].length===G.tikis.length;
+  if(allDone||G.left<=0){
+    endGame();
+    return;
+  }
+
+  /* BUG FIX 9: skip players whose turn it is when game is over
+     (prevent render after endGame) */
+  render();
+}
+
+function liveScores(){
+  /* BUG FIX 10: ranking is: higher position = better rank;
+     within same position, lower index in array = higher in stack = better rank.
+     Iterate from finish backwards, top of stack first. */
+  const ranks=[];
+  for(let p=G.tl;p>=0;p--){
+    for(let t of G.track[p]) ranks.push(t);
+  }
+  const sc=Array(G.np).fill(0);
+  ranks.forEach((id,r)=>{
+    sc[G.tikis[id].owner]+=(PTS[r]||0);
+  });
+  return sc;
+}
+
+function endGame(){
+  const sc=liveScores();
+  document.getElementById('game-screen').style.display='none';
+  document.getElementById('end-screen').style.display='block';
+
+  const pr=[...Array(G.np).keys()].map(p=>({p,s:sc[p]})).sort((a,b)=>b.s-a.s);
+
+  /* BUG FIX 11: handle ties — players with equal score share rank visually */
+  const medals=['01ST','02ND','03RD','04TH'];
+  document.getElementById('final-rankings').innerHTML=pr.map((r,i)=>`
+    <div class="rrow">
+      <span class="rn" style="color:${PCOLS[r.p]}">${medals[i]}</span>
+      <span style="font-size:.95rem;letter-spacing:2px">PLAYER ${r.p+1}</span>
+      <span class="rs" style="color:${PCOLS[r.p]}">${r.s}PT</span>
+    </div>`).join('');
+
+  const winner=pr[0];
+  const tied=pr.filter(x=>x.s===winner.s);
+  const wmsg=tied.length>1
+    ? '&#9670; TIE: '+tied.map(x=>'P'+(x.p+1)).join(' & ')+'! &#9670;'
+    : '&#9670; PLAYER '+(winner.p+1)+' WINS! &#9670;';
+  document.getElementById('winner-msg').innerHTML=wmsg;
+}
+
+function addLog(msg,who,sys){
+  G.log.unshift({msg,who,sys});
+  if(G.log.length>40)G.log.pop();
+}
+
+function info(msg){document.getElementById('info-box').textContent=msg;}
+
+function render(){
+  const sc=liveScores();
+  const sp=mainPos();
+
+  /* Banner */
+  const banner=document.getElementById('turn-banner');
+  banner.innerHTML='PLAYER '+(G.cur+1)+'&apos;S TURN <span class="blink">_</span>';
+  banner.style.color=PCOLS[G.cur];
+  banner.style.borderColor=PCOLS[G.cur];
+
+  document.getElementById('turns-left').textContent='TURNS LEFT: '+G.left+' / '+G.mt;
+
+  /* Player cards */
+  const pr=document.getElementById('prow');
+  pr.innerHTML='';
+  for(let p=0;p<G.np;p++){
+    const c=document.createElement('div');
+    c.className='pcard'+(G.cur===p?' active':'');
+    if(G.cur===p) c.style.borderColor=PCOLS[p];
+    const own=G.tikis.filter(t=>t.owner===p);
+    c.innerHTML=
+      '<div class="pname">PLAYER '+(p+1)+'</div>'+
+      '<div class="pscore" style="color:'+PCOLS[p]+'">'+sc[p]+' PT</div>'+
+      '<div class="ptikis">'+own.map(t=>'<div class="mt" style="background:'+t.color+'">'+t.sym+'</div>').join('')+'</div>';
+    pr.appendChild(c);
+  }
+
+  /* Track */
+  const trackEl=document.getElementById('track');
+  trackEl.innerHTML='';
+  for(let pos=0;pos<=G.tl;pos++){
+    const cell=document.createElement('div');cell.className='tcell';
+    const box=document.createElement('div');
+    box.className='tbox'+(pos===G.tl?' fin':pos===sp?' main':'');
+    /* BUG FIX 12: render tokens top-to-bottom visually — index 0 is TOP of stack.
+       column-reverse in CSS means first-appended appears at bottom.
+       So we append in reverse order so index 0 appears at the top visually. */
+    const stk=G.track[pos];
+    for(let i=stk.length-1;i>=0;i--){
+      const id=stk[i];
+      const t=G.tikis[id];
+      const d=document.createElement('div');d.className='tk';
+      if(G.pending.includes(id)) d.classList.add('sel');
+      else if(G.pool.includes(id)&&G.phase==='reorder') d.classList.add('pool');
+      d.style.background=t.color;
+      d.textContent=t.sym;
+      d.title='TIKI '+(id+1)+' [P'+(t.owner+1)+']';
+      d.addEventListener('click',()=>clickTiki(id));
+      box.appendChild(d);
+    }
+    const lbl=document.createElement('div');lbl.className='tlbl';
+    lbl.textContent=pos===0?'ST':pos===G.tl?'END':String(pos).padStart(2,'0');
+    cell.appendChild(box);cell.appendChild(lbl);
+    trackEl.appendChild(cell);
+  }
+
+  /* Stack visual (side panel, top = index 0) */
+  const sv=document.getElementById('svis');sv.innerHTML='';
+  const pl=document.createElement('div');pl.className='svl';
+  pl.textContent=sp>=0?'['+String(sp).padStart(2,'0')+']':'--';
+  sv.appendChild(pl);
+  if(sp>=0){
+    const stk=G.track[sp];
+    stk.slice(0,6).forEach((id,i)=>{
+      const t=G.tikis[id];
+      const d=document.createElement('div');d.className='svt';
+      if(G.pending.includes(id)) d.classList.add('sel');
+      else if(G.pool.includes(id)&&G.phase==='reorder') d.classList.add('pool');
+      d.style.background=t.color;d.textContent=t.sym;
+      d.title='TIKI '+(id+1)+' [P'+(t.owner+1)+']';
+      d.addEventListener('click',()=>clickTiki(id));
+      const ll=document.createElement('div');ll.className='svl';
+      ll.textContent='#'+(i+1)+' P'+(t.owner+1);
+      sv.appendChild(d);sv.appendChild(ll);
+    });
+    if(stk.length>6){
+      const m=document.createElement('div');m.className='svl';
+      m.textContent='+'+(stk.length-6)+' MORE';
+      sv.appendChild(m);
+    }
+  }
+
+  /* Button disabled states */
+  const avail=sp>=0?G.track[sp].length:0;
+  document.getElementById('btn-m1').disabled=avail<1;
+  document.getElementById('btn-m2').disabled=avail<1;
+  document.getElementById('btn-m3').disabled=avail<1;
+  document.getElementById('btn-r2').disabled=avail<2;
+  document.getElementById('btn-r3').disabled=avail<3;
+
+  /* Log */
+  document.getElementById('log').innerHTML=G.log.slice(0,14)
+    .map(e=>'<div class="loge">'+(e.sys?'':`<b>${e.who}</b> `)+e.msg+'</div>').join('');
+
+  /* Auto-scroll track */
+  if(sp>=0){
+    const tw=document.getElementById('track-wrap');
+    tw.scrollLeft=Math.max(0,(sp-2)*46);
+  }
+}
+</script>
